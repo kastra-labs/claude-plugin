@@ -26,6 +26,11 @@ for name in ['setup', 'policy-builder', 'policy-review', 'gateway-setup']:
 builder = (skills/'policy-builder/SKILL.md').read_text()
 assert builder.index('`get_policy_setup`') < builder.index('`test_policy_proposal`') < builder.index('`submit_policy_proposal`')
 assert '`review_url`' in builder and '`simulation_only`' in builder
+readme = (root/'README.md').read_text()
+assert re.search(r'`/kastra:setup [^`]*write access for me[^`]*Hold[^`]*`', readme)
+for guide in [readme, builder]:
+ assert guide.index('`list_gateway_servers`') < guide.index('`list_gateway_tools`')
+ assert '`membership_id`' in guide and '`catalog_version`' in guide
 review = (skills/'policy-review/SKILL.md').read_text()
 assert '`get_policy_publication`' in review and '`withdraw_policy_proposal`' in review and '`review_url`' in review
 gateway = (skills/'gateway-setup/SKILL.md').read_text()

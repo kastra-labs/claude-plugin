@@ -65,7 +65,7 @@ Version 0.3.0 adds four commands on the hosted `kastra` connection:
 | `/kastra:policy-builder` | Draft rules or access grants, simulate synthetic requests and submit passing changes for review |
 | `/kastra:policy-review` | Check a submission from this connection or withdraw it on explicit request |
 
-Try `/kastra:setup In staging, connect our ticket server and require approval for ticket creation. Test the change and send it for review.`
+Try `/kastra:setup In staging, connect our new ticket server. Propose write access for me alone to create_ticket with a Hold for human approval. Test both together with a fictional ticket and send the passing draft for review.`
 
 Reconnect as a current admin or owner and select **Allow policy drafts** or
 **Allow Gateway setup** in browser consent. Select both to propose Gateway access.
@@ -77,6 +77,11 @@ Registration saves a protected server, but grants no access. Use a public HTTPS
 origin or standard `/mcp` endpoint and OAuth or no authentication. Open the
 Kastra link to sign in for discovery. Configure API keys or custom paths in
 Kastra, never in chat. Discovery contacts the provider without invoking its tools.
+
+For a new tool, a Hold alone cannot be tested without a grant. Claude gets
+`server_id` from `list_gateway_servers`, then `tool_id`, `contract_hash` and
+`catalog_version` from `list_gateway_tools` for that server. It uses your
+`membership_id` from `get_policy_setup` in both the proposed grant and test.
 
 The assistant tests deterministic rules and each proposed tool grant using
 fictional inputs. Classifiers, content scanning and quotas stay in Policy Builder.
