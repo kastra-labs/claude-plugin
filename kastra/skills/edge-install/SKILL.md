@@ -1,4 +1,5 @@
 ---
+name: edge-install
 description: Install Kastra Edge so policies enforce locally on this machine, after the user has a Kastra account. Use when the user has signed up and wants their Claude Code / Codex actions actually governed.
 ---
 
@@ -34,13 +35,11 @@ checked against their Kastra policies.
    If `brew` or `scoop` is missing, point the user at https://brew.sh or
    https://scoop.sh first.
 
-   Explain the distribution difference on Windows: the binaries are **not
-   code-signed**, so SmartScreen warns on first run; the Windows desktop distribution and its bundled CLIs are signed as Kastra Labs Inc. A HOLD can be approved in the console. Governance itself is identical — the hooks are the enforcement
-   surface on both platforms.
+   On Windows, distinguish unsigned standalone CLI archives from the signed x64 desktop installer and its bundled CLIs. Hooks work independently of the desktop app. Direct HOLD approvals to the console.
 
-   > **Linux:** there is no prebuilt Edge client. The Homebrew and Scoop
-   > instructions above are for macOS and Windows. Do not offer a Linux
-   > installation path for local enforcement.
+   **Linux:** Follow https://docs.kastra.ai/edge/install#linux. Choose `kastra-edge-bundle-linux-amd64.tar.gz` for x86_64 or `kastra-edge-bundle-linux-arm64.tar.gz` for aarch64 from an exact CLI release. Stop on other architectures or if you cannot verify the archive against a trusted SHA-256. The adjacent checksum alone does not authenticate an unsigned archive.
+
+   Extract into a new private directory. Install `kastra-edge`, `kastrahook`, `kastra-mcp` and `kastra-mcp-gateway` in a user-owned directory on `PATH`. Linux hooks need neither a desktop app nor a daemon.
 
 3. Log in (opens a browser to authorize this device):
 

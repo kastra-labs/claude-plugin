@@ -159,9 +159,9 @@ scoop bucket add kastra https://github.com/kastra-labs/scoop-bucket
 scoop install kastra-edge
 ```
 
-Then `kastra-edge login && kastra-edge install-claude` on either platform. Local
-enforcement runs as a Claude Code hook from the `kastra-edge` CLI. There is no
-prebuilt Edge client for Linux.
+On **Linux**, follow the [Edge installation guide](https://docs.kastra.ai/edge/install#linux) for the amd64 or arm64 bundle. Verify the unsigned archive against a trusted SHA-256 before extracting it. Install the four executables in a user-owned directory on `PATH`. Linux has no desktop installer.
+
+On all three platforms, run `kastra-edge login`, then `kastra-edge install-claude`. Local enforcement runs as a Claude Code hook from the `kastra-edge` CLI.
 
 ### Companion release and MCP coexistence
 
