@@ -15,6 +15,10 @@
     "get_active_policy",
     "list_policy_revisions"
   ],
+  "consent_tools": {
+    "policy_drafts": ["get_policy_setup", "test_policy_proposal", "submit_policy_proposal", "get_policy_publication", "withdraw_policy_proposal"],
+    "gateway_setup": ["list_gateway_servers", "get_gateway_server", "register_gateway_server", "get_gateway_oauth_handoff", "discover_gateway_tools", "list_gateway_tools", "get_gateway_readiness"]
+  },
   "onboarding_tools": [
     "kastra_start_signup",
     "kastra_signup_status"

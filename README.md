@@ -1,10 +1,10 @@
 # Kastra Claude plugin
 
-Govern your AI agents with [Kastra](https://kastra.ai). This plugin lets your
-assistant **inspect your Kastra governance state read-only** — policies,
-decisions, the tamper-evident audit chain, kill-switch incidents, and
-environments. Enabled SaaS pilot workspaces can also opt into Agent Builder (see below). The plugin also
-provides account signup and local enforcement setup.
+Use Claude to inspect [Kastra](https://kastra.ai) governance, set up protected
+Gateway servers and prepare tested policy drafts for dashboard review.
+Inspection is read-only. Setup requires separate consent. The plugin also
+guides account signup, local enforcement and optional Agent Builder access
+in enabled SaaS pilot workspaces.
 
 ## Add Kastra to Claude (claude.ai)
 
@@ -12,8 +12,9 @@ provides account signup and local enforcement setup.
 
 Add a custom connection named Kastra using `https://api.kastra.ai/mcp/account`
 with OAuth. Sign into Kastra and choose a
-workspace for read-only governance. Agent Builder uses the same connection, with
-an explicit opt-in in enabled SaaS pilot workspaces.
+workspace for read-only governance. Admins and owners can also opt into policy
+drafts and Gateway setup for one environment. Agent Builder has its own opt-in
+in enabled SaaS pilot workspaces.
 
 A shared Claude directory listing has not been verified. Different OAuth
 connections need their own consent and agent permissions.
@@ -30,7 +31,9 @@ connections need their own consent and agent permissions.
 **Read-only governance inspection** via the Kastra OAuth connector
 (`https://api.kastra.ai/mcp/account`) — 13 read-only governance tools covering
 policies, decisions, environments, the tamper-evident audit chain, kill-switch
-incidents, API keys, and activity/rule stats. The first time a governance tool
+incidents, API key metadata, and activity/rule stats. Servers that support
+request history also offer `get_request_stages` as a 14th read-only tool.
+The first time a governance tool
 runs, Claude Code opens your browser to authorize once (OAuth 2.1 + PKCE, scope
 `kastra.account.read`) — it never sees a pasted API key.
 
@@ -41,16 +44,50 @@ runs, Claude Code opens your browser to authorize once (OAuth 2.1 + PKCE, scope
 | `/kastra:governance-status` | Snapshot: decision volume, deny rate, latency, active incidents, per-environment enforcement/shadow state |
 | `/kastra:policy-check` | Active policy for an environment, which rules are firing, and recent governance changes |
 | `/kastra:decision-audit` | Search decision history and explain denials ("why was I blocked?") |
-| `/kastra:verify-audit` | Verify the tamper-evident decision audit chain is intact |
+| `/kastra:verify-audit` | Check recent audit links and report how many were verified or are still pending |
 
-**Onboarding tools** (`kastra_start_signup`, `kastra_signup_status`) backed by
-the hosted MCP — create a free-tier account without leaving the chat. They create
-no account and send no email themselves; they return a link you open to finish a
-normal, email-confirmed signup.
+**Onboarding tools** (`kastra_start_signup`, `kastra_signup_status`) start a
+signup handoff and check its status. Open the link yourself to finish signup
+and confirm your email. The tools do not create an account or send email.
 
 **`/kastra:edge-install` skill** — guides setup of the *local enforcement edge*
 (`kastra-edge`) so your agent's tool calls are actually blocked/held against your
 policies. See below.
+
+### Set up Kastra with Claude Code
+
+Version 0.3.0 adds four commands on the hosted `kastra` connection:
+
+| Command | What it does |
+|---|---|
+| `/kastra:setup` | Choose the environment, check consent and coordinate the steps below |
+| `/kastra:gateway-setup` | Register a protected server, guide provider sign-in, discover tools and check readiness |
+| `/kastra:policy-builder` | Draft rules or access grants, simulate synthetic requests and submit passing changes for review |
+| `/kastra:policy-review` | Check a submission from this connection or withdraw it on explicit request |
+
+Try `/kastra:setup In staging, connect our new ticket server. Propose write access for me alone to create_ticket with a Hold for human approval. Test both together with a fictional ticket and send the passing draft for review.`
+
+Reconnect as a current admin or owner and select **Allow policy drafts** or
+**Allow Gateway setup** in browser consent. Select both to propose Gateway access.
+Existing authorizations gain no rights. Use the exact environment name. If the
+tools are missing, refresh Claude's catalog and check plan and server availability.
+Review any saved wildcard tool permissions before enabling setup.
+
+Registration saves a protected server, but grants no access. Use a public HTTPS
+origin or standard `/mcp` endpoint and OAuth or no authentication. Open the
+Kastra link to sign in for discovery. Configure API keys or custom paths in
+Kastra, never in chat. Discovery contacts the provider without invoking its tools.
+
+For a new tool, a Hold alone cannot be tested without a grant. Claude gets
+`server_id` from `list_gateway_servers`, then `tool_id`, `contract_hash` and
+`catalog_version` from `list_gateway_tools` for that server. It uses your
+`membership_id` from `get_policy_setup` in both the proposed grant and test.
+
+The assistant tests deterministic rules and each proposed tool grant using
+fictional inputs. Classifiers, content scanning and quotas stay in Policy Builder.
+Passing submissions appear in the dashboard. Follow the returned review link to
+inspect the JSON comparison, risk indicators and test results. Only people in
+the dashboard can publish policies and approve Holds. New Holds deny on timeout.
 
 ### Improve agents you choose
 
@@ -58,7 +95,7 @@ Builder is a SaaS private pilot, disabled by default and unavailable on the
 enterprise appliance. In enabled workspaces, owners and administrators check
 **Allow Agent Builder access** during consent (off by default),
 then choose agents in **Connections → AI assistants**. Leaving it unchecked keeps
-governance-only access, including on reconnect. Every agent starts hidden.
+Builder off independently of setup permissions. Every agent starts hidden.
 Preview the exact shared fields and choose read, proposal and simulation access.
 Credentials stay private. Selected run evidence and detailed simulation results
 require explicit release in Kastra.
@@ -74,7 +111,7 @@ require explicit release in Kastra.
 
 After accepting or editing a draft, ask Claude to read its latest context again.
 The simulation allowance starts at zero and never resets on reconnect. Simulations
-never execute connected tools. Agent creation, MCP setup, permissions, acceptance,
+never execute connected tools. Agent creation, Builder permissions, acceptance,
 publication and live actions remain in Kastra. Disable Builder access to retain
 governance reads; disconnect Kastra to revoke both. Restoring an administrator role
 does not restore a revoked Builder delegation.
@@ -102,8 +139,9 @@ depends on the deployed server and the host refreshing its catalog.
 
 ### Inspect vs. enforce
 
-Governance tools remain **read-only**. Opt-in Builder access can propose changes
-and run permitted simulations. To make Kastra actually *enforce* (block
+Inspection tools remain **read-only**. Setup can register servers and submit
+drafts. Opt-in Builder access can propose changes and run permitted simulations.
+To make Kastra actually *enforce* (block
 or hold tool calls) on this machine, install the local edge — run
 `/kastra:edge-install`, which picks the right command for your platform, or do it
 by hand:
@@ -121,9 +159,9 @@ scoop bucket add kastra https://github.com/kastra-labs/scoop-bucket
 scoop install kastra-edge
 ```
 
-Then `kastra-edge login && kastra-edge install-claude` on either platform. Local
-enforcement runs as a Claude Code hook from the `kastra-edge` CLI. There is no
-prebuilt Edge client for Linux.
+On **Linux**, follow the [Edge installation guide](https://docs.kastra.ai/edge/install#linux) for the amd64 or arm64 bundle. Verify the unsigned archive against a trusted SHA-256 before extracting it. Install the four executables in a user-owned directory on `PATH`. Linux has no desktop installer.
+
+On all three platforms, run `kastra-edge login`, then `kastra-edge install-claude`. Local enforcement runs as a Claude Code hook from the `kastra-edge` CLI.
 
 ### Companion release and MCP coexistence
 
@@ -133,7 +171,16 @@ appear in that help output. Each MCP operation has exactly one tool name
 (`get_active_policy`, `list_policy_revisions`); a saved permission that still
 names a pre-release tool must be updated.
 
-This plugin keeps the hosted server name `kastra` and its `mcp__kastra__*` permissions. Onboarding stays `kastra-onboarding` at `/mcp`; governance and Builder use `/mcp/account`. New local wiring uses `kastra-edge`, so both can coexist. Hook governance and read-only MCP installation are separate:
+Claude Code namespaces permissions by how you connect. For the installed
+`kastra@kastra` plugin, the hosted `kastra` server uses
+`mcp__plugin_kastra_kastra__*` (for example,
+`mcp__plugin_kastra_kastra__get_active_policy`). A standalone MCP server
+configured as `kastra` uses `mcp__kastra__*` instead. These patterns identify
+the namespaces; grant only the tools you intend to allow.
+
+Onboarding stays `kastra-onboarding` at `/mcp`; governance, setup and Builder
+use `/mcp/account`. Local Edge uses `kastra-edge`, so both can coexist. Hook
+governance and read-only MCP installation are separate:
 
 ```sh
 kastra-edge install-mcp --target claude
@@ -141,17 +188,24 @@ kastra-edge uninstall-mcp --target claude --dry-run
 kastra-edge uninstall-claude --dry-run
 ```
 
-`install-mcp --target claude` moves a pre-release local entry named `kastra` to `kastra-edge` and tells you to update saved permissions for the local tools from `mcp__kastra__*` to `mcp__kastra-edge__*`; hosted permissions stay under `mcp__kastra__*`. Removal preserves hosted and unrelated entries. The two inspection surfaces overlap in capabilities; select the intended server rather than invoking both for the same operation.
+`install-mcp --target claude` moves a pre-release local entry named `kastra`
+to `kastra-edge`. Update saved permissions **only for those local tools** from
+`mcp__kastra__*` to `mcp__kastra-edge__*`. Leave hosted permissions unchanged.
+Removal preserves hosted and unrelated entries. The two inspection surfaces
+overlap in capabilities; select the intended server rather than invoking both
+for the same operation.
 
 `kastrahook` remains a supported executable name in release archives, Homebrew, Scoop, and desktop bundles. The plugin ID `kastra@kastra` is unchanged.
 
 ## Version & docs
 
-**v0.2.3** — Read-only governance inspection, plus hosted
-onboarding MCP + 4 governance skills (`governance-status`, `policy-check`,
-`decision-audit`, `verify-audit`) and the `edge-install` skill.
+**v0.3.0** adds optional setup alongside inspection, onboarding and Edge install.
 
 Builder availability depends on the workspace and host. Marketplace packaging,
 hosted connector listings and their review/publication are separate release steps.
 
 For platform guides, see [Kastra documentation](https://kastra.ai/docs).
+
+## License
+
+The Kastra Claude plugin is available under the [MIT License](kastra/LICENSE).

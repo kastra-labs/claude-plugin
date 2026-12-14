@@ -1,10 +1,12 @@
 {
   "name": "kastra",
-  "description": "Govern your AI agents with Kastra. Inspect your governance state read-only (policies, decisions, audit chain, incidents) via the Kastra OAuth connector and governance slash commands, create a free account, and install the local enforcement edge. In enabled SaaS pilot workspaces, explicitly opt into Builder to propose agent edits and run permitted simulations.",
-  "version": "0.2.3",
+  "description": "Inspect Kastra governance, sign up and install Edge. With scoped OAuth consent, test and submit policy drafts for dashboard review and set up protected Gateway connections. Only people in the dashboard can publish policies or approve Holds. Agent Builder is available in enabled SaaS pilots.",
+  "version": "0.3.0",
+  "license": "MIT",
   "author": {
     "name": "Kastra Labs"
   },
-  "homepage": "https://kastra.ai/docs/claude-plugin",
+  "homepage": "https://docs.kastra.ai/mcp/claude-plugin",
+  "privacyPolicyUrl": "https://kastra.ai/privacy",
   "repository": "https://github.com/kastra-labs/claude-plugin"
 }

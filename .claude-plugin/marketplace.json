@@ -3,11 +3,14 @@
   "owner": {
     "name": "Kastra Labs"
   },
+  "metadata": {
+    "description": "Official Kastra plugin for AI governance, policy drafts and MCP Gateway setup."
+  },
   "plugins": [
     {
       "name": "kastra",
       "source": "./kastra",
-      "description": "Govern your AI agents with Kastra — read-only governance inspection (policies, decisions, audit chain, incidents) + governance slash commands, onboarding tools, and edge install. Optional Builder access is limited to enabled SaaS pilot workspaces."
+      "description": "Inspect Kastra governance, sign up and install Edge. With consent, test policy drafts and set up protected Gateway connections. Publish and approve Holds in the dashboard. Agent Builder is available in enabled SaaS pilots."
     }
   ]
 }
