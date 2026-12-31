@@ -46,6 +46,8 @@ runs, Claude Code opens your browser to authorize once (OAuth 2.1 + PKCE, scope
 | `/kastra:decision-audit` | Search decision history and explain denials ("why was I blocked?") |
 | `/kastra:verify-audit` | Check recent audit links and report how many were verified or are still pending |
 
+For a read-only check, choose `staging` as the OAuth default in a synthetic workspace with another environment. Run `/kastra:governance-status` and check that activity covers staging while incidents cover the workspace. Try `/kastra:decision-audit Show my five latest denied requests in staging`. A request with two audit stages should appear once when request view is available. Run `/kastra:verify-audit`; zero checked links is not a successful verification. None of these checks needs setup consent.
+
 **Onboarding tools** (`kastra_start_signup`, `kastra_signup_status`) start a
 signup handoff and check its status. Open the link yourself to finish signup
 and confirm your email. The tools do not create an account or send email.

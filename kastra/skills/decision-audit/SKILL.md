@@ -1,4 +1,5 @@
 ---
+name: decision-audit
 description: Search Kastra decision history and explain denials — e.g. "show me denials in the last 24h", "why was I blocked", "what did Kastra deny on prod today", "which rule stopped this action". Use when the user wants to inspect past ALLOW/DENY/PENDING_REVIEW decisions or debug why an action was governed.
 ---
 
@@ -16,10 +17,7 @@ The first `kastra` tool call triggers a one-time browser authorization.
    - `from` / `to`: RFC3339 bounds. Translate "last 24h", "today", "this week"
      into a concrete `from` (and `to` if needed).
    - `limit`: keep modest (e.g. 50) unless they ask for more (max 200).
-2. Call `search_decisions`. Results are newest-first. Use the returned shape:
-   legacy results are individual audit records; servers advertising `view` support
-   request summaries (`view: requests`) and raw records (`view: records`). Keep any
-   returned pagination cursor opaque.
+2. When `search_decisions` advertises `view`, explicitly select `view: requests` for user requests and their outcomes. The default is individual audit records, which can count one request twice. Use `view: records` for audit records. On older servers omit `view` and label results as records, not distinct requests. Keep any returned pagination cursor opaque.
    - For request summaries, use the top-level outcome and start time. The nested
      decision is one retained audit stage, not necessarily the final outcome.
    - `INCOMPLETE` means no final outcome was recorded; never call an admission
