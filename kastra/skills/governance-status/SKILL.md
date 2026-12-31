@@ -1,4 +1,5 @@
 ---
+name: governance-status
 description: Show a read-only snapshot of the user's Kastra AI-governance state — decision volume, deny rate, latency, active kill-switch incidents, and per-environment enforcement/shadow status. Use when the user asks "how is my Kastra doing", "governance status", "any incidents", "is enforcement on", or wants a quick health check of their AI governance.
 ---
 
@@ -23,13 +24,12 @@ user to authorize in their browser — that is expected and one-time.
 
 Render a short summary, not raw JSON:
 
-- **Activity** — decisions (total / 24h / 7d), allow rate, deny count, p50/p95 latency.
-- **Incidents** — "No active kill-switch incidents" or a bullet per active one
+- **Activity** — label counts, rates, trends and latency as covering the connection's default environment only. If `view` is `requests`, count requests, not individual audit records. Report missing latency as unavailable, not zero.
+- **Workspace incidents** — "No active kill-switch incidents" or a bullet per active one
   (environment + what it's blocking).
 - **Environments** — one line each: name → enforcing | shadow, kill-switch on/off.
 
-End with one plain-language takeaway (e.g. "Enforcement is live on prod with a
-2.1% deny rate and no active incidents.").
+Only attribute activity to a named environment if the connection default is known to match it. A workspace incident count is not an environment-specific count.
 
 ## If the tools aren't available
 
